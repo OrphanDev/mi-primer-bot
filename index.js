@@ -1,33 +1,36 @@
 require('dotenv').config();
 
-// ❌ Función que hace demasiado
-function procesarUsuario(nombre, edad, email) {
-  console.log("Usuario:", nombre);
-  if (edad < 18) {
-    console.log("Es menor de edad");
+function procesarComando(mensaje) {
+  const partes = mensaje.split(' ');
+  const comando = partes[0];
+  const parametro = partes[1];
+
+  if (comando === '/start') {
+    return '¡Hola! Bienvenido al bot 🤖';
   }
-  if (!email.includes("@")) {
-    console.log("Email inválido");
+
+  if (comando === '/ayuda') {
+    return 'Comandos disponibles:\n/start\n/ayuda\n/saludo [nombre]\n/info';
   }
+
+  if (comando === '/saludo') {
+    if (!parametro) {
+      return 'Uso correcto: /saludo [tu nombre]';
+    }
+    return `¡Hola ${parametro}! 👋`;
+  }
+
+  if (comando === '/info') {
+    return `Bot: ${process.env.NOMBRE}`;
+  }
+
+  return 'Comando no reconocido. Escribe /ayuda';
 }
 
-// ✅ Funciones separadas, cada una hace una cosa
-function mostrarUsuario(nombre) {
-  console.log("Usuario:", nombre);
-}
-
-function esMenorDeEdad(edad) {
-  return edad < 18;
-}
-
-function esEmailValido(email) {
-  return email.includes("@");
-}
-
-const nombre = "Juan";
-const edad = 15;
-const email = "juangmail.com";
-
-mostrarUsuario(nombre);
-console.log("¿Menor de edad?", esMenorDeEdad(edad));
-console.log("¿Email válido?", esEmailValido(email));
+console.log(procesarComando('/start'));
+console.log('---');
+console.log(procesarComando('/saludo Juan'));
+console.log('---');
+console.log(procesarComando('/saludo'));
+console.log('---');
+console.log(procesarComando('/ayuda'));

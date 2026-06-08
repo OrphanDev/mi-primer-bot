@@ -1,36 +1,42 @@
 require('dotenv').config();
+const fetch = require('node-fetch');
 
-function procesarComando(mensaje) {
-  const partes = mensaje.split(' ');
-  const comando = partes[0];
-  const parametro = partes[1];
-
-  if (comando === '/start') {
-    return '¡Hola! Bienvenido al bot 🤖';
-  }
-
-  if (comando === '/ayuda') {
-    return 'Comandos disponibles:\n/start\n/ayuda\n/saludo [nombre]\n/info';
-  }
-
-  if (comando === '/saludo') {
-    if (!parametro) {
-      return 'Uso correcto: /saludo [tu nombre]';
-    }
-    return `¡Hola ${parametro}! 👋`;
-  }
-
-  if (comando === '/info') {
-    return `Bot: ${process.env.NOMBRE}`;
-  }
-
-  return 'Comando no reconocido. Escribe /ayuda';
+async function obtenerChiste() {
+  const respuesta = await fetch('https://official-joke-api.appspot.com/random_joke');
+  const datos = await respuesta.json();
+  return `${datos.setup} ... ${datos.punchline}`;
 }
 
-console.log(procesarComando('/start'));
-console.log('---');
-console.log(procesarComando('/saludo Juan'));
-console.log('---');
-console.log(procesarComando('/saludo'));
-console.log('---');
-console.log(procesarComando('/ayuda'));
+async function obtenerPerroAleatorio() {
+  const respuesta = await fetch('https://dog.ceo/api/breeds/image/random');
+  const datos = await respuesta.json();
+  return datos.message;
+}
+
+async function procesarComando(mensaje) {
+  try {
+    if (mensaje === '/chiste') {
+      const chiste = await obtenerChiste();
+      return chiste;
+    }
+
+    if (mensaje === '/perro') {
+      const url = await obtenerPerroAleatorio();
+      return `Foto de perro: ${url}`;
+    }
+
+    return 'Comandos: /chiste | /perro';
+  } catch (error) {
+    return `Error: ${error.message}`;
+  }
+}
+
+async function main() {
+  console.log(await procesarComando('/chiste'));
+  console.log('---');
+  console.log(await procesarComando('/perro'));
+  console.log('---');
+  console.log(await procesarComando('/desconocido'));
+}
+
+main();

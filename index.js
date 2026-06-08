@@ -1,21 +1,33 @@
 require('dotenv').config();
 
-async function consultarAPI(funciona) {
-  try {
-    console.log("Llamando a la API...");
-    
-    await new Promise(resolve => setTimeout(resolve, 1000));
-    
-    if (!funciona) {
-      throw new Error("La API no respondió");
-    }
-    
-    console.log("✅ Respuesta exitosa:", process.env.MENSAJE);
-  } catch (error) {
-    console.log("❌ Error atrapado:", error.message);
-    console.log("🔄 Puedes reintentar o mostrar un mensaje al usuario");
+// ❌ Función que hace demasiado
+function procesarUsuario(nombre, edad, email) {
+  console.log("Usuario:", nombre);
+  if (edad < 18) {
+    console.log("Es menor de edad");
+  }
+  if (!email.includes("@")) {
+    console.log("Email inválido");
   }
 }
 
-consultarAPI(true);   // simulamos que funciona
-consultarAPI(false);  // simulamos que falla
+// ✅ Funciones separadas, cada una hace una cosa
+function mostrarUsuario(nombre) {
+  console.log("Usuario:", nombre);
+}
+
+function esMenorDeEdad(edad) {
+  return edad < 18;
+}
+
+function esEmailValido(email) {
+  return email.includes("@");
+}
+
+const nombre = "Juan";
+const edad = 15;
+const email = "juangmail.com";
+
+mostrarUsuario(nombre);
+console.log("¿Menor de edad?", esMenorDeEdad(edad));
+console.log("¿Email válido?", esEmailValido(email));

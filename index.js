@@ -1,5 +1,9 @@
 require('dotenv').config();
+const express = require('express');
 const fetch = require('node-fetch');
+
+const app = express();
+const PORT = process.env.PORT || 3000;
 
 async function obtenerChiste() {
   const respuesta = await fetch('https://official-joke-api.appspot.com/random_joke');
@@ -13,30 +17,28 @@ async function obtenerPerroAleatorio() {
   return datos.message;
 }
 
-async function procesarComando(mensaje) {
+app.get('/', (req, res) => {
+  res.send(`${process.env.NOMBRE} está funcionando ✅`);
+});
+
+app.get('/chiste', async (req, res) => {
   try {
-    if (mensaje === '/chiste') {
-      const chiste = await obtenerChiste();
-      return chiste;
-    }
-
-    if (mensaje === '/perro') {
-      const url = await obtenerPerroAleatorio();
-      return `Foto de perro: ${url}`;
-    }
-
-    return 'Comandos: /chiste | /perro';
+    const chiste = await obtenerChiste();
+    res.send(chiste);
   } catch (error) {
-    return `Error: ${error.message}`;
+    res.status(500).send('Error al obtener chiste');
   }
-}
+});
 
-async function main() {
-  console.log(await procesarComando('/chiste'));
-  console.log('---');
-  console.log(await procesarComando('/perro'));
-  console.log('---');
-  console.log(await procesarComando('/desconocido'));
-}
+app.get('/perro', async (req, res) => {
+  try {
+    const url = await obtenerPerroAleatorio();
+    res.send(`Foto de perro: ${url}`);
+  } catch (error) {
+    res.status(500).send('Error al obtener perro');
+  }
+});
 
-main();
+app.listen(PORT, () => {
+  console.log(`Servidor corriendo en puerto ${PORT}`);
+});
